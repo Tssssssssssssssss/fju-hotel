@@ -1,6 +1,0 @@
-/config.local.php
-.env
-.DS_Store
-node_modules/
-*.sqlite*
-/data/

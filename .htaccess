@@ -1,9 +1,0 @@
-DirectoryIndex index.php
-Options -Indexes
-<RequireAll>
-    Require local
-    Require expr "%{REQUEST_FILENAME} !~ m#/[.]git(hub)?(/|$)#i"
-</RequireAll>
-<FilesMatch "(?i)\.(sql|md|ini|log|env|bak)$|^(config\.local|database|hotel)\.php$|^\.">
-    Require all denied
-</FilesMatch>
