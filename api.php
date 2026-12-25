@@ -42,7 +42,7 @@ function login(PDO $db, array $data, string $old): array
 function changePassword(PDO $db, array $data, string $key): array
 {
     $next = $data['newPassword'] ?? null;
-    ensure(validAdminPassword($next), '新密碼至少 10 個字，最多 72 位元組。');
+    ensure(validAdminPassword($next), '新密碼不可空白，最多 72 位元組。');
     $current = $data['currentPassword'] ?? null;
     ensure(is_string($current) && strlen($current) <= 72 && !str_contains($current, "\0"), '請輸入目前密碼。');
     atomic($db, function () use ($db, $current, $next, $key) {

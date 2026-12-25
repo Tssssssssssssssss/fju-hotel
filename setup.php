@@ -28,7 +28,7 @@ try {
         if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) {
             $message = '請重新載入設定頁。';
         } elseif (!validAdminPassword($pass)) {
-            $message = '請設定至少 10 個字、最多 72 位元組的管理密碼。';
+            $message = '管理密碼不可空白，最多 72 位元組。';
         } elseif ($pass !== ($_POST['confirm'] ?? null)) {
             $message = '兩次輸入的密碼不同。';
         } else {
@@ -76,10 +76,10 @@ try {
         <form method="post">
           <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
           <p class="summary">網站管理帳號為 <strong>admin</strong>。請另外設定網站密碼，避免使用資料庫密碼。</p>
-          <label for="password" class="form-label">管理密碼（至少 10 個字）</label>
-          <input id="password" class="form-control mb-3" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+          <label for="password" class="form-label">管理密碼</label>
+          <input id="password" class="form-control mb-3" name="password" type="password" maxlength="72" autocomplete="new-password" required>
           <label for="confirm" class="form-label">再次輸入密碼</label>
-          <input id="confirm" class="form-control mb-4" name="confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+          <input id="confirm" class="form-control mb-4" name="confirm" type="password" maxlength="72" autocomplete="new-password" required>
           <button class="button-primary w-100" id="install">完成設定並進入網站</button>
         </form>
       <?php else: ?>

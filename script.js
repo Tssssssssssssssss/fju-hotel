@@ -456,7 +456,7 @@ $('change-password').onclick = () => {
     return field;
   };
   dialog('變更管理密碼', [
-    node('p','新密碼至少 10 個字，最多 72 位元組。儲存後所有裝置都需要重新登入。'),
+    node('p','新密碼不可空白，最多 72 位元組。儲存後所有裝置都需要重新登入。'),
     passwordField('current-password','目前密碼'),
     passwordField('new-password','新密碼'),
     passwordField('confirm-password','再次輸入新密碼')

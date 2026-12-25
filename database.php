@@ -57,8 +57,8 @@ function sql(PDO $db, string $query, array $params = []): PDOStatement
 
 function validAdminPassword(mixed $pass): bool
 {
-    return is_string($pass) && strlen($pass) <= 72 && preg_match('/^.{10,72}$/usD', $pass)
-        && !str_contains($pass, "\0") && trim($pass) !== '';
+    return is_string($pass) && strlen($pass) <= 72
+        && !str_contains($pass, "\0") && preg_match('/\S/u', $pass) === 1;
 }
 
 function hasAdmin(PDO $db): bool
