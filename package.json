@@ -1,0 +1,10 @@
+{
+  "name": "fju-hotel",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/hotel.test.js",
+    "reset-admin": "node server.js --reset-admin"
+  }
+}

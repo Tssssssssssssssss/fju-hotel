@@ -532,3 +532,54 @@ main section {
   font-size: 30px;
   font-weight: bold;
 }
+
+[hidden] { display: none !important; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.room-card:has(input:checked) { border-color: #c65a10; background: #fff8f2; }
+.room-card:has(input:disabled) .room-choice { color: #777; cursor: default; }
+.room-note, .room-price, .hero-label, .site-header h1 { color: #a7470c; }
+.button-primary { background: #ae4808; border-color: #ae4808; }
+.button-outline { color: #a7470c; border-color: #bf6224; }
+.summary, .report-stat { background: #fff4e9; border-radius: 8px; padding: 18px; }
+.summary, #popup-content, .announcement-card, #reservation-result {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.prose { white-space: pre-wrap; line-height: 1.8; }
+dialog {
+  width: min(94vw, 620px);
+  max-height: 90dvh;
+  border: 0;
+  border-top: 5px solid #e87524;
+  padding: 24px;
+  border-radius: 10px;
+  color: #333;
+}
+dialog::backdrop { background: rgb(20 16 12 / 52%); }
+body:has(dialog[open]) { overflow: hidden; }
+#popup-content label { display: block; margin-bottom: 12px; }
+#popup-content .form-control { margin-top: 4px; }
+#reports { padding-top: 0; }
+#reports table :is(td,th):not(:first-child) { text-align:right; }
+.admin-table button + button { margin-left: 8px; }
+#admin-announcements-panel th[scope=row] {
+  max-width: 340px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#booking-panel, #reservation-panel, #guest-details, #reservation-result, #admin-message {
+  scroll-margin-top: 230px;
+}
+@media (max-width: 767px), (max-height: 650px) {
+  .site-header { position: static; padding: 16px 12px; }
+  .site-header p { margin-bottom: 8px; }
+  .site-header nav { gap: 2px 14px; }
+  .site-header nav :is(a,button) { font-size: 16px; }
+  main { padding: 0 16px; }
+  main section { padding: 28px 0; scroll-margin-top: 8px; }
+  .booking-tabs, .report-tabs, .admin-tabs { gap: 12px; font-size: 16px; }
+  .room-card { padding: 16px; gap: 12px; }
+  #booking-panel, #reservation-panel, #guest-details, #reservation-result, #admin-message {
+    scroll-margin-top: 12px;
+  }
+}

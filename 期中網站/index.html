@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
   <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -33,6 +34,9 @@
     </header>
 
     <main>
+
+      <div id="site-error" role="alert" class="alert alert-danger" hidden></div>
+      <noscript>請啟用 JavaScript 並從本機伺服器開啟網站。</noscript>
       <section class="hero" aria-labelledby="hero-title">
         <p class="hero-label">輔仁大學・聖心學苑</p>
 
@@ -78,69 +82,15 @@
           <p>旅館優惠與住宿消息</p>
         </div>
 
-        <div class="announcement-grid">
-          <article class="announcement-card">
-            <div class="announcement-meta">
-              <span class="announcement-tag">促銷方案</span>
-              <time datetime="2026-11-01">2026.11.01</time>
-            </div>
 
-            <h3>校友返校住宿優惠</h3>
-
-            <p>
-              返校相聚，享受校園裡的溫暖住宿。
-              查看活動期間與適用房型。
-            </p>
-
-            <button type="button" class="announcement-detail" data-bs-toggle="modal" data-bs-target="#announcement-modal-1">
-              查看詳情 →
-            </button>
-          </article>
-
-          <article class="announcement-card">
-            <div class="announcement-meta">
-              <span class="announcement-tag">促銷方案</span>
-              <time datetime="2026-10-20">2026.10.20</time>
-            </div>
-
-            <h3>平日住宿優惠方案</h3>
-
-            <p>
-              安排平日住宿，感受悠閒校園時光。
-              優惠內容與預約方式請見詳情。
-            </p>
-
-            <button type="button" class="announcement-detail" data-bs-toggle="modal" data-bs-target="#announcement-modal-2">
-              查看詳情 →
-            </button>
-          </article>
-
-          <article class="announcement-card">
-            <div class="announcement-meta">
-              <span class="announcement-tag">促銷方案</span>
-              <time datetime="2026-10-10">2026.10.10</time>
-            </div>
-
-            <h3>校園活動住宿專案</h3>
-
-            <p>
-              參與校園活動，提前安排住宿。
-              適用對象與專案內容請見詳情。
-            </p>
-
-            <button type="button" class="announcement-detail" data-bs-toggle="modal" data-bs-target="#announcement-modal-3">
-              查看詳情 →
-            </button>
-          </article>
-        </div>
-
+        <div class="announcement-grid" id="notice-list"></div>
         <p class="demo-note">以上公告為課堂作業示範內容。</p>
       </section>
 
       <section id="booking">
         <div class="section-heading">
           <h2>預約訂房</h2>
-          <p>安排住宿，或查詢您的預約</p>
+          <p>課堂模擬系統，請使用測試資料。預約不會送至旅館。</p>
         </div>
 
         <div class="nav nav-underline booking-tabs" role="tablist" aria-label="訂房功能">
@@ -171,7 +121,9 @@
 
         <div class="tab-content">
           <div class="tab-pane fade show active" id="booking-panel" role="tabpanel" aria-labelledby="booking-tab" tabindex="0">
-            <form id="room-step" class="collapse show" data-bs-parent="#booking-panel">
+
+            <form id="room-step" method="post">
+              <p>每筆限一間，建議提前三天預約。連住滿 15 晚享九折，最多 30 晚。</p>
               <div class="row g-3">
                 <div class="col-md-4">
                   <label for="check-in" class="form-label">入住日期</label>
@@ -192,12 +144,14 @@
                 </div>
               </div>
 
+
+              <p role="status" id="availability" class="mt-3"></p>
               <article class="room-card">
                 <img class="room-media" src="images/deluxe-single.jpg" alt="豪華單人房，設有一張單人床與書桌" width="598" height="306" loading="lazy">
                 <div>
                   <h3>豪華單人房</h3>
                   <p class="room-price">NT$1,200/晚</p>
-                  <p class="room-note">課堂作業示範房價</p>
+                  <p class="room-note"></p>
                 </div>
 
                 <label class="room-choice">
@@ -211,7 +165,7 @@
                 <div>
                   <h3>尊榮單人房</h3>
                   <p class="room-price">NT$1,800/晚</p>
-                  <p class="room-note">房價參考旅館官網，本站為課堂作業</p>
+                  <p class="room-note"></p>
                 </div>
 
                 <label class="room-choice">
@@ -225,7 +179,7 @@
                 <div>
                   <h3>豪華雙床房</h3>
                   <p class="room-price">NT$1,800/晚</p>
-                  <p class="room-note">課堂作業示範房價</p>
+                  <p class="room-note"></p>
                 </div>
 
                 <label class="room-choice">
@@ -235,11 +189,11 @@
               </article>
 
               <article class="room-card">
-                <div class="room-media room-placeholder">無圖片待加入</div>
+                <div class="room-media room-placeholder">雙人住宿</div>
                 <div>
                   <h3>尊榮雙人房</h3>
                   <p class="room-price">NT$2,500/晚</p>
-                  <p class="room-note">房價參考旅館官網，本站為課堂作業</p>
+                  <p class="room-note"></p>
                 </div>
 
                 <label class="room-choice">
@@ -249,11 +203,11 @@
               </article>
 
               <article class="room-card">
-                <div class="room-media room-placeholder">無圖片待加入</div>
+                <div class="room-media room-placeholder">貴賓套房</div>
                 <div>
                   <h3>貴賓聖心套房</h3>
                   <p class="room-price">NT$3,000/晚</p>
-                  <p class="room-note">房價參考旅館官網，本站為課堂作業</p>
+                  <p class="room-note"></p>
                 </div>
 
                 <label class="room-choice">
@@ -262,35 +216,37 @@
                 </label>
               </article>
 
-              <button type="submit" class="button-primary booking-next" id="booking-next">
+              <button type="submit" class="button-primary booking-next" id="booking-next" disabled>
                 下一步：填寫資料
               </button>
             </form>
 
-            <div id="guest-details" class="collapse mt-4" data-bs-parent="#booking-panel">
-              <h3 class="fs-4 mb-3">填寫預約資料</h3>
 
+            <form id="guest-details" method="post" hidden>
+              <h3 class="fs-4">填寫預約資料</h3>
+              <p class="summary" id="quote"></p>
               <div class="row g-3">
                 <div class="col-md-6">
                   <label for="guest-name" class="form-label">姓名</label>
-                  <input type="text" id="guest-name" name="guest-name" class="form-control" autocomplete="name">
+                  <input type="text" id="guest-name" name="guest-name" class="form-control" required autocomplete="name">
                 </div>
 
                 <div class="col-md-6">
                   <label for="guest-phone" class="form-label">聯絡電話</label>
-                  <input type="tel" id="guest-phone" name="guest-phone" class="form-control" autocomplete="tel">
+                  <input type="tel" id="guest-phone" name="guest-phone" class="form-control" required autocomplete="tel">
                 </div>
 
                 <div class="col-md-6">
                   <label for="guest-email" class="form-label">Email</label>
-                  <input type="email" id="guest-email" name="guest-email" class="form-control" autocomplete="email">
+                  <input type="email" id="guest-email" name="guest-email" class="form-control" required autocomplete="email">
                 </div>
 
                 <div class="col-md-6">
                   <label for="guest-identity" class="form-label">住宿身分</label>
-                  <select id="guest-identity" name="guest-identity" class="form-select">
+                  <select id="guest-identity" name="guest-identity" required class="form-select">
                     <option value="">請選擇住宿身分</option>
                     <option value="invited-guest">系所邀請之貴賓</option>
+                    <option value="parent">學生家長</option>
                     <option value="alumni">校友</option>
                     <option value="event-participant">輔大活動參與者</option>
                   </select>
@@ -298,79 +254,37 @@
 
                 <div class="col-12">
                   <label for="guest-note" class="form-label">備註（選填）</label>
-                  <textarea id="guest-note" name="guest-note" class="form-control" rows="3" placeholder="如有特殊需求，請在這裡填寫。"></textarea>
+                  <textarea id="guest-note" name="guest-note" class="form-control" maxlength="500" rows="3" placeholder="如有特殊需求，請在這裡填寫。"></textarea>
                 </div>
 
-                <div class="booking-actions">
-                  <button
-                    type="button"
-                    class="button-outline"
-                    id="booking-back"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#room-step"
-                    aria-expanded="true"
-                    aria-controls="room-step">
-                    返回選房
-                  </button>
 
-                  <button type="button" class="button-primary" id="booking-confirm" data-bs-toggle="modal" data-bs-target="#booking-success-modal">
-                    確認預約
-                  </button>
+                <div id="booking-error" role="alert" class="text-danger"></div>
+                <div class="booking-actions">
+                  <button type="button" class="button-outline" id="booking-back">返回選房</button>
+                  <button type="submit" class="button-primary" id="booking-confirm">確認預約</button>
                 </div>
               </div>
-            </div>
+            </form>
           </div>
-
           <div class="tab-pane fade" id="reservation-panel" role="tabpanel" aria-labelledby="reservation-tab" tabindex="0">
+
+            <form id="lookup" method="post">
             <div class="row g-3">
               <div class="col-md-6">
                 <label for="reservation-number" class="form-label">預約編號</label>
-                <input type="text" id="reservation-number" name="reservation-number" class="form-control" placeholder="例如：DEMO001">
+                <input type="text" id="reservation-number" name="reservation-number" class="form-control" required placeholder="請輸入 FJ 開頭的編號">
               </div>
 
               <div class="col-md-6">
                 <label for="reservation-phone" class="form-label">聯絡電話</label>
-                <input type="tel" id="reservation-phone" name="reservation-phone" class="form-control" autocomplete="tel" placeholder="請輸入訂房時填寫的電話">
+                <input type="tel" id="reservation-phone" name="reservation-phone" class="form-control" autocomplete="tel" required placeholder="請輸入訂房時填寫的電話">
               </div>
             </div>
 
-            <button type="button"  class="button-primary mt-4" id="reservation-search" data-bs-toggle="collapse"  data-bs-target="#reservation-result"  aria-expanded="false"  aria-controls="reservation-result">
-              查詢預約
-            </button>
-            <div id="reservation-result" class="collapse mt-4">
-              <div class="card card-body">
-                <h3 class="fs-4 mb-3">示範預約資料</h3>
-                <p class="text-secondary small">課堂作業示範，非實際預約紀錄。</p>
-
-                <dl class="row mb-0">
-                  <dt class="col-sm-4">預約編號</dt>
-                  <dd class="col-sm-8">DEMO001</dd>
-
-                  <dt class="col-sm-4">預約人</dt>
-                  <dd class="col-sm-8">示範住客</dd>
-
-                  <dt class="col-sm-4">房型</dt>
-                  <dd class="col-sm-8">豪華單人房</dd>
-
-                  <dt class="col-sm-4">入住日期</dt>
-                  <dd class="col-sm-8">2026/12/10</dd>
-
-                  <dt class="col-sm-4">退房日期</dt>
-                  <dd class="col-sm-8">2026/12/11</dd>
-
-                  <dt class="col-sm-4">預約狀態</dt>
-                  <dd class="col-sm-8">已預約</dd>
-                </dl>
-
-                <p class="text-secondary small mt-3">
-                  住客入住當天無法自行取消，如需協助請聯絡管理者。
-                </p>
-
-                <button  type="button" class="button-outline align-self-start" data-bs-toggle="modal" data-bs-target="#cancel-reservation-modal">
-                  取消預約
-                </button>
-              </div>
-            </div>
+              <button class="button-primary mt-4" id="reservation-search">查詢預約</button>
+            </form>
+            <p class="text-danger mt-3" role="alert" id="lookup-error"></p>
+            <div id="reservation-result" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -426,6 +340,11 @@
           <p>管理訂房、公告與營運報表</p>
         </div>
 
+
+        <div class="d-flex justify-content-end mb-2">
+          <button id="reload" class="button-outline">更新資料</button>
+        </div>
+        <p role="status" id="admin-message"></p>
         <div class="nav nav-underline admin-tabs" role="tablist" aria-label="管理功能">
           <button
             type="button"
@@ -466,9 +385,12 @@
 
         <div class="tab-content">
           <div class="tab-pane fade show active" id="admin-bookings-panel" role="tabpanel" aria-labelledby="admin-bookings-tab" tabindex="0">
+
+            <label for="filter" class="form-label">搜尋預約</label>
+            <input type="search" id="filter" class="form-control mb-3" placeholder="編號、姓名、電話、房型或狀態">
             <div class="table-responsive">
               <table class="table table-bordered align-middle text-nowrap admin-table">
-                <caption class="caption-top">課堂作業示範訂房資料</caption>
+                <caption class="caption-top">預約清單</caption>
 
                 <thead>
                   <tr>
@@ -476,23 +398,13 @@
                     <th scope="col">預約人</th>
                     <th scope="col">房型</th>
                     <th scope="col">入住／退房</th>
+                    <th scope="col">總房費</th>
                     <th scope="col">狀態</th>
                     <th scope="col">操作</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  <tr>
-                    <th scope="row">DEMO001</th>
-                    <td>示範住客</td>
-                    <td>豪華單人房</td>
-                    <td>2026/12/10～2026/12/11</td>
-                    <td>已預約</td>
-                    <td>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#admin-booking-edit-modal">修改</button>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#admin-booking-cancel-modal">取消</button>
-                    </td>
-                  </tr>
                 </tbody>
               </table>
             </div>
@@ -500,19 +412,13 @@
 
           <div class="tab-pane fade" id="admin-announcements-panel" role="tabpanel" aria-labelledby="admin-announcements-tab" tabindex="0">
             <div class="d-flex justify-content-end mb-3">
-              <button
-                type="button"
-                class="button-primary"
-                id="announcement-add"
-                data-bs-toggle="modal"
-                data-bs-target="#announcement-editor-modal">
-                新增公告
-              </button>
+
+              <button class="button-primary" id="announcement-add">新增公告</button>
             </div>
 
             <div class="table-responsive">
               <table class="table table-bordered align-middle text-nowrap admin-table">
-                <caption class="caption-top">課堂作業示範公告資料</caption>
+                <caption class="caption-top">公告清單</caption>
 
                 <thead>
                   <tr>
@@ -523,32 +429,6 @@
                 </thead>
 
                 <tbody>
-                  <tr>
-                    <th scope="row">校友返校住宿優惠</th>
-                    <td>2026/11/01～2026/12/31</td>
-                    <td>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#announcement-edit-modal-1">修改</button>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#announcement-delete-modal">刪除</button>
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <th scope="row">平日住宿優惠方案</th>
-                    <td>2026/10/20～2026/12/20</td>
-                    <td>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#announcement-edit-modal-2">修改</button>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#announcement-delete-modal">刪除</button>
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <th scope="row">校園活動住宿專案</th>
-                    <td>2026/10/10～2026/11/30</td>
-                    <td>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#announcement-edit-modal-3">修改</button>
-                      <button type="button" class="button-outline" data-bs-toggle="modal" data-bs-target="#announcement-delete-modal">刪除</button>
-                    </td>
-                  </tr>
                 </tbody>
               </table>
             </div>
@@ -556,6 +436,14 @@
 
           <div class="tab-pane fade" id="admin-reports-panel" role="tabpanel" aria-labelledby="admin-reports-tab" tabindex="0">
             <section id="reports">
+
+              <form id="year-form" class="d-flex align-items-center gap-2 flex-wrap mb-3">
+                <label for="year">報表年度</label>
+                <input id="year" type="number" min="2000" max="2199" class="form-control w-auto" required>
+                <button class="button-outline">查詢年度</button>
+              </form>
+              <p>依每晚住宿日期計入有效預約，含未來訂單，排除已取消訂單。預估房費已計入長住折扣，未代表實收款項。</p>
+              <div class="row g-3 mb-3" id="totals"></div>
               <div class="nav nav-underline report-tabs" role="tablist" aria-label="營運報表分類">
                 <button
                   type="button"
@@ -584,147 +472,24 @@
 
               <div class="tab-content">
                 <div class="tab-pane fade show active" id="monthly-report-panel" role="tabpanel" aria-labelledby="monthly-report-tab" tabindex="0">
-                  <p class="text-secondary small">以下為課堂作業的年度模擬統計。</p>
-                  <div class="row g-3">
-                    <div class="col-md-4">
-                      <div class="card card-body text-center h-100 report-stat">
-                        <h3 class="fs-5 mb-3">已住房晚數</h3>
-                        <p class="report-value mb-0">960 房晚</p>
-                      </div>
-                    </div>
-
-                    <div class="col-md-4">
-                      <div class="card card-body text-center h-100 report-stat">
-                        <h3 class="fs-5 mb-3">年度入住率</h3>
-                        <p class="report-value mb-0">50.0%</p>
-                        <p class="small text-secondary mt-2 mb-0">960 ÷ 1,920 可售房晚</p>
-                      </div>
-                    </div>
-
-                    <div class="col-md-4">
-                      <div class="card card-body text-center h-100 report-stat">
-                        <h3 class="fs-5 mb-3">年度總營收</h3>
-                        <p class="report-value mb-0">NT$1,440,000</p>
-                      </div>
-                    </div>
-                  </div>
-
                   <div class="table-responsive mt-4">
                     <table class="table table-bordered align-middle text-nowrap admin-table" id="monthly-report-table">
                       <caption class="caption-top">2026 年每月營運明細（示範）</caption>
                       <thead>
                         <tr>
                           <th scope="col">月份</th>
-                          <th scope="col" class="text-end">已住房晚數</th>
+                          <th scope="col" class="text-end">預訂房晚</th>
                           <th scope="col" class="text-end">可售房晚數</th>
-                          <th scope="col" class="text-end">入住率</th>
-                          <th scope="col" class="text-end">營收</th>
+                          <th scope="col" class="text-end">預訂率</th>
+                          <th scope="col" class="text-end">預估房費</th>
                         </tr>
                       </thead>
-                      <tbody>
-                        <tr>
-                          <th scope="row">1 月</th>
-                          <td class="text-end">64</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">40.0%</td>
-                          <td class="text-end">NT$96,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">2 月</th>
-                          <td class="text-end">88</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">55.0%</td>
-                          <td class="text-end">NT$132,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">3 月</th>
-                          <td class="text-end">80</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$120,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">4 月</th>
-                          <td class="text-end">72</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">45.0%</td>
-                          <td class="text-end">NT$108,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">5 月</th>
-                          <td class="text-end">76</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">47.5%</td>
-                          <td class="text-end">NT$114,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">6 月</th>
-                          <td class="text-end">76</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">47.5%</td>
-                          <td class="text-end">NT$114,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">7 月</th>
-                          <td class="text-end">96</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">60.0%</td>
-                          <td class="text-end">NT$144,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">8 月</th>
-                          <td class="text-end">104</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">65.0%</td>
-                          <td class="text-end">NT$156,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">9 月</th>
-                          <td class="text-end">88</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">55.0%</td>
-                          <td class="text-end">NT$132,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">10 月</th>
-                          <td class="text-end">72</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">45.0%</td>
-                          <td class="text-end">NT$108,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">11 月</th>
-                          <td class="text-end">64</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">40.0%</td>
-                          <td class="text-end">NT$96,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">12 月</th>
-                          <td class="text-end">80</td>
-                          <td class="text-end">160</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$120,000</td>
-                        </tr>
-                      </tbody>
-                      <tfoot class="fw-bold">
-                        <tr>
-                          <th scope="row">全年合計</th>
-                          <td class="text-end">960</td>
-                          <td class="text-end">1,920</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$1,440,000</td>
-                        </tr>
-                      </tfoot>
+                      <tbody></tbody>
+                      <tfoot></tfoot>
                     </table>
                   </div>
-
-                  <p class="text-secondary small mb-0">示範設定：每月可售 160 房晚，平均每房晚營收 NT$1,500，非旅館實際營運資料。</p>
                 </div>
-
                 <div class="tab-pane fade" id="room-report-panel" role="tabpanel" aria-labelledby="room-report-tab" tabindex="0">
-                  <p class="text-secondary small">以下為課堂作業的年度房型模擬統計。</p>
-
                   <div class="table-responsive">
                     <table class="table table-bordered align-middle text-nowrap admin-table" id="room-report-table">
                       <caption class="caption-top">2026 年房型營運明細（示範）</caption>
@@ -732,67 +497,16 @@
                         <tr>
                           <th scope="col">房型</th>
                           <th scope="col" class="text-end">每晚房價</th>
-                          <th scope="col" class="text-end">已住房晚數</th>
+                          <th scope="col" class="text-end">預訂房晚</th>
                           <th scope="col" class="text-end">可售房晚數</th>
-                          <th scope="col" class="text-end">入住率</th>
-                          <th scope="col" class="text-end">營收</th>
+                          <th scope="col" class="text-end">預訂率</th>
+                          <th scope="col" class="text-end">預估房費</th>
                         </tr>
                       </thead>
-                      <tbody>
-                        <tr>
-                          <th scope="row">豪華單人房</th>
-                          <td class="text-end">NT$1,200</td>
-                          <td class="text-end">670</td>
-                          <td class="text-end">1,320</td>
-                          <td class="text-end">50.8%</td>
-                          <td class="text-end">NT$804,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">尊榮單人房</th>
-                          <td class="text-end">NT$1,800</td>
-                          <td class="text-end">60</td>
-                          <td class="text-end">120</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$108,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">豪華雙床房</th>
-                          <td class="text-end">NT$1,800</td>
-                          <td class="text-end">110</td>
-                          <td class="text-end">240</td>
-                          <td class="text-end">45.8%</td>
-                          <td class="text-end">NT$198,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">尊榮雙人房</th>
-                          <td class="text-end">NT$2,500</td>
-                          <td class="text-end">60</td>
-                          <td class="text-end">120</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$150,000</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">貴賓聖心套房</th>
-                          <td class="text-end">NT$3,000</td>
-                          <td class="text-end">60</td>
-                          <td class="text-end">120</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$180,000</td>
-                        </tr>
-                      </tbody>
-                      <tfoot class="fw-bold">
-                        <tr>
-                          <th scope="row" colspan="2">合計</th>
-                          <td class="text-end">960</td>
-                          <td class="text-end">1,920</td>
-                          <td class="text-end">50.0%</td>
-                          <td class="text-end">NT$1,440,000</td>
-                        </tr>
-                      </tfoot>
+                      <tbody></tbody>
+                      <tfoot></tfoot>
                     </table>
                   </div>
-
-                  <p class="text-secondary small mb-0">可售房晚為示範設定；入住率＝已住房晚數 ÷ 可售房晚數，營收＝每晚房價 × 已住房晚數，非旅館實際營運資料。</p>
                 </div>
               </div>
             </section>
@@ -801,99 +515,16 @@
       </section>
     </main>
 
-    <div class="modal fade announcement-modal" id="announcement-modal-1" tabindex="-1" aria-labelledby="announcement-title-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="announcement-title-1">校友返校住宿優惠</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉公告"></button>
-          </div>
-          <div class="modal-body">
-            <p class="announcement-date">公告日期：<time datetime="2026-11-01">2026.11.01</time></p>
-            <p>活動期間：2026/11/01 至 2026/12/31</p>
-            <p>適用對象：返校參與活動之校友。</p>
-            <p>優惠內容：活動期間預約住宿，可享指定房型九折優惠。</p>
-            <p>預約時請於備註填寫「校友返校優惠」。</p>
-            <p class="announcement-disclaimer">本公告為課堂作業示範內容，非實際優惠。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade announcement-modal" id="announcement-modal-2" tabindex="-1" aria-labelledby="announcement-title-2" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="announcement-title-2">平日住宿優惠方案</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉公告"></button>
-          </div>
-          <div class="modal-body">
-            <p class="announcement-date">公告日期：<time datetime="2026-10-20">2026.10.20</time></p>
-            <p>活動期間：2026/10/20 至 2026/12/20</p>
-            <p>適用對象：符合本館住宿資格之住客。</p>
-            <p>優惠內容：週一至週四入住指定房型，可享平日住宿優惠，例假日不適用。</p>
-            <p>詳細條件請洽旅館服務人員。</p>
-            <p class="announcement-disclaimer">本公告為課堂作業示範內容，非實際優惠。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade announcement-modal" id="announcement-modal-3" tabindex="-1" aria-labelledby="announcement-title-3" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title" id="announcement-title-3">校園活動住宿專案</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉公告"></button>
-          </div>
-          <div class="modal-body">
-            <p class="announcement-date">公告日期：<time datetime="2026-10-10">2026.10.10</time></p>
-            <p>活動期間：2026/10/10 至 2026/11/30</p>
-            <p>適用對象：參與輔仁大學校園活動者。</p>
-            <p>優惠內容：配合校園活動提供指定房型住宿專案。</p>
-            <p>預約時請於備註填寫活動名稱。</p>
-            <p class="announcement-disclaimer">本公告為課堂作業示範內容，非實際優惠。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="cancel-reservation-modal" tabindex="-1" aria-labelledby="cancel-reservation-title" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="cancel-reservation-title">取消預約確認</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <p>確定要取消預約 DEMO001 嗎？</p>
-            <p class="mb-0">房型：豪華單人房<br>住宿日期：2026/12/10 至 2026/12/11</p>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              保留預約
-            </button>
-
-            <button type="button" class="button-primary" id="reservation-cancel-confirm" disabled>
-              確認取消
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="modal fade" id="admin-login-modal" tabindex="-1" aria-labelledby="admin-login-title" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content" id="admin-login-form">
+        <form class="modal-content" method="post" id="admin-login-form">
           <div class="modal-header">
             <h2 class="modal-title fs-4" id="admin-login-title">管理者登入</h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉登入視窗"></button>
           </div>
 
           <div class="modal-body">
-            <p class="text-secondary small" id="admin-login-hint">純前端示範登入：帳號 admin，密碼 1234。</p>
+            <p class="text-secondary small" id="admin-login-hint">請使用伺服器設定的管理帳號及密碼。</p>
             <div class="mb-3">
               <label for="admin-account" class="form-label">帳號</label>
               <input type="text" id="admin-account" name="admin-account" class="form-control" autocomplete="username" aria-describedby="admin-login-hint" required>
@@ -920,344 +551,20 @@
       </div>
     </div>
 
-    <div class="modal fade" id="announcement-editor-modal" tabindex="-1" aria-labelledby="announcement-editor-title" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="announcement-editor-title">新增公告</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉公告編輯視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <div class="row g-3">
-              <div class="col-12">
-                <label for="announcement-title" class="form-label">公告標題</label>
-                <input type="text" id="announcement-title" name="announcement-title" class="form-control">
-              </div>
-
-              <div class="col-md-6">
-                <label for="announcement-start" class="form-label">促銷開始日期</label>
-                <input type="date" id="announcement-start" name="announcement-start" class="form-control">
-              </div>
-
-              <div class="col-md-6">
-                <label for="announcement-end" class="form-label">促銷結束日期</label>
-                <input type="date" id="announcement-end" name="announcement-end" class="form-control">
-              </div>
-
-              <div class="col-12">
-                <label for="announcement-content" class="form-label">公告內容</label>
-                <textarea id="announcement-content" name="announcement-content" class="form-control" rows="5"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              取消
-            </button>
-
-            <button type="button" class="button-primary" id="announcement-save" disabled>
-              儲存公告
-            </button>
-          </div>
-        </div>
+    <dialog id="popup" aria-labelledby="popup-title">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <h2 class="fs-4 mb-3" id="popup-title"></h2>
+        <button class="btn-close" type="button" id="close-popup" aria-label="關閉視窗"></button>
       </div>
-    </div>
-
-    <div class="modal fade" id="announcement-delete-modal" tabindex="-1" aria-labelledby="announcement-delete-title" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="announcement-delete-title">刪除公告確認</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉刪除確認視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <p class="mb-0">確定要刪除這則公告嗎？</p>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              保留公告
-            </button>
-
-            <button type="button" class="button-primary" id="announcement-delete-confirm" disabled>
-              確認刪除
-            </button>
-          </div>
+      <form id="popup-form" method="post">
+        <div id="popup-content"></div>
+        <p class="text-danger mt-3" role="alert" id="popup-error"></p>
+        <div class="booking-actions">
+          <button type="button" id="dismiss" class="button-outline">關閉</button>
+          <button type="submit" id="apply" class="button-primary"></button>
         </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="announcement-edit-modal-1" tabindex="-1" aria-labelledby="announcement-edit-title-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="announcement-edit-title-1">修改公告</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉修改視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <div class="row g-3">
-              <div class="col-12">
-                <label for="edit-title-1" class="form-label">公告標題</label>
-                <input type="text" id="edit-title-1" class="form-control" value="校友返校住宿優惠">
-              </div>
-
-              <div class="col-md-6">
-                <label for="edit-start-1" class="form-label">促銷開始日期</label>
-                <input type="date" id="edit-start-1" class="form-control" value="2026-11-01">
-              </div>
-
-              <div class="col-md-6">
-                <label for="edit-end-1" class="form-label">促銷結束日期</label>
-                <input type="date" id="edit-end-1" class="form-control" value="2026-12-31">
-              </div>
-
-              <div class="col-12">
-                <label for="edit-content-1" class="form-label">公告內容</label>
-                <textarea id="edit-content-1" class="form-control" rows="6">適用對象：返校參與活動之校友。
-                優惠內容：活動期間預約住宿，可享指定房型九折優惠。
-                預約時請於備註填寫「校友返校優惠」。
-                本公告為課堂作業示範內容，非實際優惠。
-                </textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              取消
-            </button>
-
-            <button type="button" class="button-primary" id="announcement-update-1" disabled>
-              儲存修改
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="announcement-edit-modal-2" tabindex="-1" aria-labelledby="announcement-edit-title-2" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="announcement-edit-title-2">修改公告</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉修改視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <div class="row g-3">
-              <div class="col-12">
-                <label for="edit-title-2" class="form-label">公告標題</label>
-                <input type="text" id="edit-title-2" class="form-control" value="平日住宿優惠方案">
-              </div>
-
-              <div class="col-md-6">
-                <label for="edit-start-2" class="form-label">促銷開始日期</label>
-                <input type="date" id="edit-start-2" class="form-control" value="2026-10-20">
-              </div>
-
-              <div class="col-md-6">
-                <label for="edit-end-2" class="form-label">促銷結束日期</label>
-                <input type="date" id="edit-end-2" class="form-control" value="2026-12-20">
-              </div>
-
-              <div class="col-12">
-                <label for="edit-content-2" class="form-label">公告內容</label>
-                <textarea id="edit-content-2" class="form-control" rows="6">適用對象：符合本館住宿資格之住客。
-
-優惠內容：週一至週四入住指定房型，可享平日住宿優惠，例假日不適用。
-
-詳細條件請洽旅館服務人員。
-
-本公告為課堂作業示範內容，非實際優惠。</textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              取消
-            </button>
-
-            <button type="button" class="button-primary" id="announcement-update-2" disabled>
-              儲存修改
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="announcement-edit-modal-3" tabindex="-1" aria-labelledby="announcement-edit-title-3" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="announcement-edit-title-3">修改公告</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉修改視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <div class="row g-3">
-              <div class="col-12">
-                <label for="edit-title-3" class="form-label">公告標題</label>
-                <input type="text" id="edit-title-3" class="form-control" value="校園活動住宿專案">
-              </div>
-
-              <div class="col-md-6">
-                <label for="edit-start-3" class="form-label">促銷開始日期</label>
-                <input type="date" id="edit-start-3" class="form-control" value="2026-10-10">
-              </div>
-
-              <div class="col-md-6">
-                <label for="edit-end-3" class="form-label">促銷結束日期</label>
-                <input type="date" id="edit-end-3" class="form-control" value="2026-11-30">
-              </div>
-
-              <div class="col-12">
-                <label for="edit-content-3" class="form-label">公告內容</label>
-                <textarea id="edit-content-3" class="form-control" rows="6">適用對象：參與輔仁大學校園活動者。
-
-優惠內容：配合校園活動提供指定房型住宿專案。
-
-預約時請於備註填寫活動名稱。
-
-本公告為課堂作業示範內容，非實際優惠。</textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              取消
-            </button>
-
-            <button type="button" class="button-primary" id="announcement-update-3" disabled>
-              儲存修改
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="admin-booking-edit-modal" tabindex="-1" aria-labelledby="admin-booking-edit-title" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="admin-booking-edit-title">修改預約</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉修改預約視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label for="admin-edit-number" class="form-label">預約編號</label>
-                <input type="text" id="admin-edit-number" name="admin-edit-number" class="form-control" value="DEMO001" readonly>
-              </div>
-
-              <div class="col-md-6">
-                <label for="admin-edit-name" class="form-label">預約人</label>
-                <input type="text" id="admin-edit-name" name="admin-edit-name" class="form-control" value="示範住客">
-              </div>
-
-              <div class="col-12">
-                <label for="admin-edit-room" class="form-label">房型</label>
-                <select id="admin-edit-room" name="admin-edit-room" class="form-select">
-                  <option value="deluxe-single" selected>豪華單人房</option>
-                  <option value="premium-single">尊榮單人房</option>
-                  <option value="deluxe-twin">豪華雙床房</option>
-                  <option value="premium-double">尊榮雙人房</option>
-                  <option value="vip-suite">貴賓聖心套房</option>
-                </select>
-              </div>
-
-              <div class="col-md-6">
-                <label for="admin-edit-check-in" class="form-label">入住日期</label>
-                <input type="date" id="admin-edit-check-in" name="admin-edit-check-in" class="form-control" value="2026-12-10">
-              </div>
-
-              <div class="col-md-6">
-                <label for="admin-edit-check-out" class="form-label">退房日期</label>
-                <input type="date" id="admin-edit-check-out" name="admin-edit-check-out" class="form-control" value="2026-12-11">
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              取消
-            </button>
-
-            <button type="button" class="button-primary" id="admin-booking-save" disabled>
-              儲存修改
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="admin-booking-cancel-modal" tabindex="-1" aria-labelledby="admin-booking-cancel-title" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="admin-booking-cancel-title">管理者取消預約</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉管理者取消預約視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <p>確定要取消預約 DEMO001 嗎？</p>
-
-            <dl class="row mb-3">
-              <dt class="col-sm-4">預約人</dt>
-              <dd class="col-sm-8">示範住客</dd>
-
-              <dt class="col-sm-4">房型</dt>
-              <dd class="col-sm-8">豪華單人房</dd>
-
-              <dt class="col-sm-4">入住／退房</dt>
-              <dd class="col-sm-8">2026/12/10～2026/12/11</dd>
-            </dl>
-
-            <p class="text-secondary small mb-0">管理者可協助取消入住當天的預約。</p>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-outline" data-bs-dismiss="modal">
-              保留預約
-            </button>
-
-            <button type="button" class="button-primary" id="admin-booking-cancel-confirm" disabled>
-              確認取消
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal fade" id="booking-success-modal" tabindex="-1" aria-labelledby="booking-success-title" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title fs-4" id="booking-success-title">預約完成示範</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉預約完成視窗"></button>
-          </div>
-
-          <div class="modal-body">
-            <p>您已完成訂房流程的介面示範。</p>
-            <p>示範預約編號：<strong>DEMO001</strong></p>
-            <p class="text-secondary small mb-0">此編號為固定展示用，資料尚未送出或儲存，並未建立實際預約。</p>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="button-primary" data-bs-dismiss="modal">
-              完成
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
+      </form>
+    </dialog>
     <script src="js/bootstrap.bundle.min.js"></script>
   </body>
 </html>
