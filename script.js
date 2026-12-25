@@ -102,7 +102,7 @@ function renderNotices(items) {
     card.append(meta, node('h3', item.title), node('p', preview.slice(0,52).join('') + (preview.length > 52 ? '…' : '')),
       button('查看詳情 →', () => dialog(item.title, [
         node('p', '公告日期 ' + item.published), node('p', period, 'summary'),
-        node('p', item.content, 'prose'), node('small', '課堂示範。公告優惠須另行確認，線上僅計算長住折扣。')
+        node('p', item.content, 'prose'), node('small', '課堂示範。公告優惠須另行確認，系統僅自動計算間數及長住折扣。')
       ]), 'announcement-detail'));
     list.append(card);
     const actions = node('td');
@@ -117,23 +117,28 @@ function renderNotices(items) {
 }
 
 function criteria() {
-  return {arrival:value('check-in'), departure:value('check-out'), guests:+value('guest-count')};
+  return {arrival:value('check-in'), departure:value('check-out'), guests:+value('guest-count'), quantity:+value('quantity')};
 }
 
 const radios = [...document.querySelectorAll('[name="room-type"]')];
+function discountText(room) {
+  return room.discount === 20 ? '（八折）' : room.discount === 10 ? '（九折）' : '';
+}
+
 function drawRooms(data, ready) {
   choices = ready ? data : [];
-  const {guests} = criteria();
+  const {guests,quantity} = criteria();
   for (const radio of radios) {
     const room = data.find(item => item.id === radio.value);
     if (!room) continue;
     const card = radio.closest('article');
     const small = guests > room.capacity;
-    radio.disabled = small || (ready && !room.remaining);
+    radio.disabled = small || (ready && room.remaining < quantity);
     if (radio.disabled) radio.checked = false;
     card.querySelector('.room-price').textContent = money(room.price) + '／晚';
     const note = small ? '入住人數超過上限' : !ready ? '選擇日期後顯示空房' :
-      !room.remaining ? '已客滿' : `剩 ${room.remaining} 間 · ${room.length} 晚合計 ${money(room.total)}${room.rate < room.price ? '（九折）' : ''}`;
+      !room.remaining ? '已客滿' : room.remaining < quantity ? `只剩 ${room.remaining} 間，間數不足` :
+      `剩 ${room.remaining} 間 · ${quantity} 間 × ${room.length} 晚合計 ${money(room.total)}${discountText(room)}`;
     card.querySelector('.room-note').textContent = `最多 ${room.capacity} 人 · ${note}`;
   }
   $('booking-next').disabled = !ready || !radios.some(r => !r.disabled);
@@ -160,7 +165,7 @@ async function refreshRooms() {
   }
 }
 
-for (const id of ['check-in','check-out','guest-count']) $(id).onchange = refreshRooms;
+for (const id of ['check-in','check-out','guest-count','quantity']) $(id).onchange = refreshRooms;
 
 function showGuest(step) {
   $('guest-details').hidden = !step;
@@ -174,14 +179,14 @@ $('room-step').onsubmit = event => {
   const room = choices.find(r => r.id === radios.find(el => el.checked)?.value);
   if (!room) return message('availability', '請選擇可預約的房型。');
   selected = {...criteria(), room:room.id, requestId:crypto.randomUUID()};
-  $('quote').textContent = `${room.name} · ${selected.guests} 人 · ${selected.arrival} 至 ${selected.departure} · ${room.length} 晚 × ${money(room.rate)} = ${money(room.total)}${room.rate < room.price ? '（已打九折）' : ''}`;
+  $('quote').textContent = `${room.name} · 每間 ${selected.guests} 人 · ${selected.arrival} 至 ${selected.departure} · ${selected.quantity} 間 × ${room.length} 晚 × ${money(room.rate)} = ${money(room.total)}${discountText(room)}`;
   message('booking-error');
   showGuest(true);
 };
 $('booking-back').onclick = () => { showGuest(false); refreshRooms(); };
 
 function summary(b) {
-  return node('p', `${b.roomName} · ${b.guests} 人 · ${b.arrival} 至 ${b.departure} · ${b.length} 晚 · ${money(b.total)} · ${b.status}`, 'summary');
+  return node('p', `${b.roomName} × ${b.quantity} 間 · 每間 ${b.guests} 人 · ${b.arrival} 至 ${b.departure} · ${b.length} 晚 · ${money(b.total)} · ${b.status}`, 'summary');
 }
 
 $('guest-details').onsubmit = async event => {
@@ -270,17 +275,35 @@ function renderBookings() {
   table.replaceChildren();
   const keyword = value('filter').toLowerCase();
   for (const b of bookings) {
+    if (value('desk-filter') && b.status !== value('desk-filter')) continue;
     if (![b.code,b.name,b.phone,b.roomName,b.status].some(s => s.toLowerCase().includes(keyword))) continue;
     const actions = node('td');
     actions.append(button('詳情', () => dialog('預約詳情', [node('p', b.code), summary(b),
+      node('p', '辦理入住　' + (b.checkedInAt || '尚未辦理') + '　／　退房　' + (b.checkedOutAt || '尚未辦理')),
       node('p', b.name + ' · ' + identities.find(i => i[0] === b.identity)[1]),
       node('p', b.phone + ' · ' + b.email), node('p', b.note || '無備註', 'prose')])));
+    if (b.canCheckIn) actions.append(button('辦理入住', () => reception(b, false), 'button-primary'));
+    if (b.canCheckOut) actions.append(button('退房結帳', () => reception(b, true), 'button-primary'));
     if (b.canManage) actions.append(button('修改', () => editBooking(b)), button('取消', () => cancelBooking(b, true)));
-    table.append(row([b.code, b.name, b.roomName, b.arrival + ' ～ ' + b.departure, money(b.total), b.status, actions]));
+    table.append(row([b.code, b.name, b.roomName + ' × ' + b.quantity, b.arrival + ' ～ ' + b.departure, money(b.total), b.status, actions]));
   }
   if (!table.children.length) emptyTable(table, 7);
 }
-$('filter').oninput = renderBookings;
+$('filter').oninput = $('desk-filter').onchange = renderBookings;
+
+function reception(b, checkout) {
+  const title = checkout ? '退房結帳' : '辦理入住';
+  const explanation = checkout
+    ? `依原單價結算 ${b.settleNights} 晚，共 ${money(b.settleNights * b.rate * b.quantity)}。至少計一晚，提前退房會釋出剩餘房晚。僅記帳，不會實際扣款。`
+    : '確認住客已到店。登記入住後即無法修改或取消。';
+  dialog(title, [node('p', b.name + ' · ' + b.code), summary(b), node('p',explanation)], '確認' + title, async () => {
+    const result = await api(checkout ? 'admin/checkout' : 'admin/checkin', {code:b.code,version:b.version});
+    clearLookup();
+    refreshRooms();
+    $('desk-filter').value = '';
+    await refreshAdmin(result.code + ' ' + result.status + (checkout ? '，已結帳 ' + money(result.total) : ''));
+  });
+}
 
 function inputField(id, title, type, data, options, max) {
   const label = node('label', title);
@@ -300,7 +323,8 @@ function editBooking(b) {
   dialog('修改預約', [
     node('p', b.code + ' · 更改日期與房型會重新計算房費。'),
     inputField('edit-room','房型','',b.room,rooms.map(r => [r.id,r.name + ' · ' + money(r.price) + '／晚'])),
-    inputField('edit-guests','入住人數','',b.guests,[[1,'1 位'],[2,'2 位']]),
+    inputField('edit-count','間數','',b.quantity,Array.from({length:11},(_,i)=>[i+1,(i+1)+' 間'])),
+    inputField('edit-guests','每間人數','',b.guests,[[1,'1 位'],[2,'2 位']]),
     inputField('edit-in','入住日期','date',b.arrival),
     inputField('edit-out','退房日期','date',b.departure),
     inputField('edit-name','姓名','text',b.name,null,80),
@@ -309,7 +333,7 @@ function editBooking(b) {
     inputField('edit-identity','住宿身分','',b.identity,identities),
     inputField('edit-note','備註（選填）','textarea',b.note,null,500)
   ], '儲存修改', async () => {
-    const saved = await api('admin/edit', {code:b.code, version:b.version, room:value('edit-room'),
+    const saved = await api('admin/edit', {code:b.code, version:b.version, room:value('edit-room'), quantity:+value('edit-count'),
       arrival:value('edit-in'), departure:value('edit-out'), guests:+value('edit-guests'),
       name:value('edit-name'), phone:value('edit-phone'), email:value('edit-email'),
       identity:value('edit-identity'), note:value('edit-note')});
@@ -335,9 +359,9 @@ $('announcement-add').onclick = () => editNotice();
 
 function renderReport(report) {
   const {year,total,months,types} = report;
-  const metrics = item => [item.sold, item.available, item.occupancy, money(item.revenue)];
+  const metrics = item => [item.sold, item.available, item.occupancy, money(item.revenue), item.occupied, item.actualRate, money(item.settled)];
   $('totals').replaceChildren();
-  for (const [title,number] of [['預訂房晚',total.sold],['年度預訂率',total.occupancy],['預估總房費',money(total.revenue)]]) {
+  for (const [title,number] of [['入住房晚',total.occupied],['年度入住率',total.actualRate],['結帳營收',money(total.settled)]]) {
     const col = node('div','','col-md-4');
     const stat = node('div','','report-stat');
     stat.append(node('h3', year + ' 年' + title,'fs-6'),node('strong',number,'report-value'));
@@ -389,7 +413,7 @@ function setAdmin(expires) {
     refreshAdmin();
   } else {
     bookings = [];
-    $('filter').value = '';
+    $('filter').value = $('desk-filter').value = '';
     $('totals').replaceChildren();
     document.querySelectorAll('#admin-panel tbody, #admin-panel tfoot').forEach(el => el.replaceChildren());
     message('admin-message');

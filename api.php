@@ -98,6 +98,8 @@ function handle(): array
                 'report' => report($db, $data['year'] ?? null)
             ]);
         case 'admin/password': return changePassword($db, $data, $key);
+        case 'admin/checkin': return reception($db, $data, false);
+        case 'admin/checkout': return reception($db, $data, true);
         case 'admin/edit': return saveBooking($db, $data, true);
         case 'admin/cancel': return cancelBooking($db, $data, true);
         case 'admin/notice': return changeNotice($db, $data);

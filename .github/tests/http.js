@@ -47,7 +47,7 @@ test('首頁、5 種房型、16 間、3 則公告、6 張照片、4 個下載及
   assert.deepEqual(home.rooms.map(x=>x.price),[1200,1800,1800,2500,3000]);
   assert.equal(home.notices.length,3);
   const html = await (await fetch(url+'/')).text();
-  const paths = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('data:'));
+  const paths = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('data:') && !x.startsWith('https://'));
   assert.equal(paths.length,14);
   for(const path of paths) {
     const res = await fetch(url+'/'+path);
@@ -119,7 +119,7 @@ test('入住日僅管理員可取消',async t=>{
 
 test('權限、錯誤密碼、登出和登入過期',async t=>{
   const {post,login,cookie} = await fixture(t);
-  for(const op of ['dashboard','notice','delete','edit','cancel']) await post('admin/'+op,{},401);
+  for(const op of ['dashboard','notice','delete','edit','cancel','password','checkin','checkout']) await post('admin/'+op,{},401);
   await post('login',{account:'admin',password:'1234'},401);
   await login();
   assert((await post('home')).expires);
@@ -178,6 +178,52 @@ test('報表跨年、跨月、閏年、15 晚九折、按房型與取消重算',
   assert.equal((await stats(year)).total.sold,0);
   assert.equal((await stats(year+1)).total.revenue,0);
   await post('admin/dashboard',{year:0},400);
+});
+
+test('同房型多間、長住、團體房費、修改、取消與庫存',async t=>{
+  const {post,login} = await fixture(t);
+  const input = guest({room:'deluxe-single',guests:1,quantity:11});
+  for(const quantity of [0,1.5,12,'1']) await post('book',{...input,quantity},400);
+  const group=await post('book',input);
+  assert.equal(group.total,23760);
+  assert.equal((await post('book',input)).code,group.code);
+  await post('book',{...input,quantity:1},409);
+  assert.equal((await post('availability',input))[0].remaining,0);
+  await login();
+  const edit=await post('admin/edit',{...group,quantity:10});
+  assert.equal(edit.total,24000);
+  assert.equal((await post('availability',input))[0].remaining,1);
+  await post('cancel',edit);
+  const long=await post('book',{...input,requestId:crypto.randomUUID(),departure:day(22)});
+  assert.equal(long.total,158400);
+  assert.equal(long.rate,960);
+  await post('admin/checkin',long,409);
+  await post('admin/checkout',long,409);
+  await post('cancel',long);
+  assert.equal((await post('availability',input))[0].remaining,11);
+});
+
+test('報到與提前退房的權限、版本、釋房、營收及入住率',async t=>{
+  const {post,login} = await fixture(t);
+  const report=async()=> (await post('admin/dashboard',{year:+today().slice(0,4)})).report;
+  const b=await post('book',guest({arrival:today(),departure:day(3),room:'deluxe-twin',quantity:2}));
+  await login();
+  assert.equal((await report()).total.settled,0);
+  const arrived=await post('admin/checkin',b);
+  assert.equal(arrived.status,'已入住');
+  for(const op of ['checkin','edit','cancel']) await post('admin/'+op,arrived,409);
+  await post('admin/checkout',b,409);
+  assert.equal((await report()).total.occupied,2);
+  const left=await post('admin/checkout',arrived);
+  assert.equal(left.status,'已退房');
+  assert.equal(left.total,3600);
+  assert.equal(left.departure,day(1));
+  await post('admin/checkout',left,409);
+  const result=await report();
+  assert.equal(result.types[2].settled,3600);
+  assert.equal(result.months[Number(today().slice(5,7))-1].settled,3600);
+  assert.equal(result.total.sold,2);
+  assert.equal((await post('availability',guest({arrival:day(1),departure:day(3)})))[2].remaining,2);
 });
 
 test('重啟 Apache 及再次匯入 SQL，保留訂單、登入和公告異動',async t=>{

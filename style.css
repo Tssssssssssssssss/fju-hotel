@@ -583,3 +583,15 @@ body:has(dialog[open]) { overflow: hidden; }
     scroll-margin-top: 12px;
   }
 }
+
+.stay-info { margin: 0 0 22px; padding: 14px 18px; background: #fff6ed; border-left: 3px solid #b35519; }
+.stay-info summary { color: #853906; font-weight: bold; }
+.stay-info p { line-height: 1.85; margin: 12px 0 0; }
+#desk-filter { display:inline-block; width:auto; margin-left: 1rem; }
+#admin-bookings-panel td:last-child { white-space:normal; min-width: 165px; }
+#admin-bookings-panel td button { margin: 2px; padding: 6px 9px; }
+#admin-bookings-panel :is(td,th):nth-child(2) { max-width: 12em; white-space: normal; overflow-wrap: anywhere; }
+#reports table { font-variant-numeric: tabular-nums; }
+#reports tfoot { --bs-table-bg: #fff8f2; font-weight: bold; }
+#reports :is(th,td):last-child { font-weight: bold; color: #883d0b; }
+.room-card:has(input:disabled) { background: #fafafa; }

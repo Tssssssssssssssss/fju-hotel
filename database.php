@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    http_response_code(403);
+    exit;
+}
+
 ini_set('display_errors', '0');
 date_default_timezone_set('Asia/Taipei');
 header('Cache-Control: no-store');

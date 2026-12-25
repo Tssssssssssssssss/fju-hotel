@@ -136,23 +136,36 @@ try {
           <div class="tab-pane fade show active" id="booking-panel" role="tabpanel" aria-labelledby="booking-tab" tabindex="0">
 
             <form id="room-step" method="post">
-              <p>每筆限一間，建議提前三天預約。連住滿 15 晚享九折，最多 30 晚。</p>
+              <p>每筆可訂同一房型 1 至 30 晚。訂滿 11 間或連住滿 15 晚享九折，兩者皆符合享八折。</p>
+              <details class="stay-info">
+                <summary>入住須知　入住 15:30 ／ 退房 12:00</summary>
+                <p>正式住宿對象為校內受邀貴賓、校友及輔大活動參與者，原則上請提前三天預約。館內不供餐，22:00 至隔日 08:00 為門禁時段，晚歸請先告知櫃檯。</p>
+                <p>本系統供課堂練習，開放當天模擬訂房。入住當天起住客無法自行取消。正式訂房請洽餐旅系分機 3597，詳見<a href="https://www.rhim.fju.edu.tw/tw/facility-introduction/sacred-teaching-hostel" target="_blank" rel="noopener">旅館官網</a>。</p>
+              </details>
               <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-sm-6 col-lg-3">
                   <label for="check-in" class="form-label">入住日期</label>
                   <input type="date" id="check-in" name="check-in" class="form-control" required>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-sm-6 col-lg-3">
                   <label for="check-out" class="form-label">退房日期</label>
                   <input type="date" id="check-out" name="check-out" class="form-control" required>
                 </div>
 
-                <div class="col-md-4">
-                  <label for="guest-count" class="form-label">入住人數</label>
+                <div class="col-sm-6 col-lg-3">
+                  <label for="guest-count" class="form-label">每間人數</label>
                   <select id="guest-count" name="guest-count" class="form-select">
                     <option value="1">1 位</option>
                     <option value="2">2 位</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <label for="quantity" class="form-label">預訂間數</label>
+                  <select id="quantity" class="form-select">
+                    <?php for ($n=1; $n<=11; $n++): ?>
+                      <option value="<?= $n ?>"><?= $n ?> 間</option>
+                    <?php endfor; ?>
                   </select>
                 </div>
               </div>
@@ -259,7 +272,7 @@ try {
                   <select id="guest-identity" name="guest-identity" required class="form-select">
                     <option value="">請選擇住宿身分</option>
                     <option value="invited-guest">系所邀請之貴賓</option>
-                    <option value="parent">學生家長</option>
+                    <option value="parent">家長（受邀或參與校內活動）</option>
                     <option value="alumni">校友</option>
                     <option value="event-participant">輔大活動參與者</option>
                   </select>
@@ -401,6 +414,7 @@ try {
           <div class="tab-pane fade show active" id="admin-bookings-panel" role="tabpanel" aria-labelledby="admin-bookings-tab" tabindex="0">
 
             <label for="filter" class="form-label">搜尋預約</label>
+            <select id="desk-filter" class="form-select mb-2" aria-label="篩選預約狀態"><option value="">全部訂單</option><option>今日抵達</option><option>已入住</option><option>已退房</option><option>已預約</option><option>已取消</option><option>未到店</option></select>
             <input type="search" id="filter" class="form-control mb-3" placeholder="編號、姓名、電話、房型或狀態">
             <div class="table-responsive">
               <table class="table table-bordered align-middle text-nowrap admin-table">
@@ -410,7 +424,7 @@ try {
                   <tr>
                     <th scope="col">預約編號</th>
                     <th scope="col">預約人</th>
-                    <th scope="col">房型</th>
+                    <th scope="col">房型與間數</th>
                     <th scope="col">入住／退房</th>
                     <th scope="col">總房費</th>
                     <th scope="col">狀態</th>
@@ -456,7 +470,7 @@ try {
                 <input id="year" type="number" min="2000" max="2199" class="form-control w-auto" required>
                 <button class="button-outline">查詢年度</button>
               </form>
-              <p>依每晚住宿日期計入有效預約，含未來訂單，排除已取消訂單。預估房費已計入長住折扣，未代表實收款項。</p>
+              <p>依住宿日分月，1 間住 1 晚為 1 房晚。預訂含未來訂單，入住計至今日，營收只計已退房結帳的房費。取消訂單不列入。</p>
               <div class="row g-3 mb-3" id="totals"></div>
               <div class="nav nav-underline report-tabs" role="tablist" aria-label="營運報表分類">
                 <button
@@ -496,6 +510,9 @@ try {
                           <th scope="col" class="text-end">可售房晚數</th>
                           <th scope="col" class="text-end">預訂率</th>
                           <th scope="col" class="text-end">預估房費</th>
+                          <th scope="col">入住房晚</th>
+                          <th scope="col">入住率</th>
+                          <th scope="col">結帳營收</th>
                         </tr>
                       </thead>
                       <tbody></tbody>
@@ -515,6 +532,9 @@ try {
                           <th scope="col" class="text-end">可售房晚數</th>
                           <th scope="col" class="text-end">預訂率</th>
                           <th scope="col" class="text-end">預估房費</th>
+                          <th scope="col">入住房晚</th>
+                          <th scope="col">入住率</th>
+                          <th scope="col">結帳營收</th>
                         </tr>
                       </thead>
                       <tbody></tbody>

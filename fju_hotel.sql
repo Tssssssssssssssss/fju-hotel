@@ -33,6 +33,15 @@ CREATE TABLE IF NOT EXISTS bookings (
   CHECK (guests IN (1,2))
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS stays (
+  code CHAR(18) PRIMARY KEY,
+  quantity SMALLINT UNSIGNED NOT NULL DEFAULT 1 CHECK (quantity > 0),
+  checkedInAt DATETIME NULL,
+  checkedOutAt DATETIME NULL,
+  FOREIGN KEY(code) REFERENCES bookings(code) ON DELETE CASCADE,
+  CHECK (checkedOutAt IS NULL OR checkedInAt IS NOT NULL)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS nights (
   code CHAR(18) NOT NULL,
   `day` DATE NOT NULL,
