@@ -121,7 +121,9 @@ function openHotel(file) {
         check(typeof input.requestId === 'string' && /^[a-f0-9-]{36}$/.test(input.requestId), '請重新選房。');
         const previous = db.prepare(bookingSelect + ' WHERE requestId=?').get(input.requestId);
         if (previous) {
-          check(previous.phone === phone(input.phone) && previous.email === input.email?.trim?.() &&
+          check(previous.phone === phone(input.phone) && previous.email === field(input.email, 254, '電子信箱') &&
+            previous.name === field(input.name, 80, '姓名') && previous.identity === input.identity &&
+            previous.note === field(input.note ?? '', 500, '備註', true) &&
             previous.room === input.room && previous.arrival === input.arrival && previous.departure === input.departure &&
             previous.guests === input.guests && !previous.cancelledAt, '此預約已處理，請重新查詢。', 409);
           return present(previous);

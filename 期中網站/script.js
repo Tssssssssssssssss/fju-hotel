@@ -139,8 +139,9 @@ async function refreshRooms() {
   const version = ++quoteVersion;
   const data = criteria();
   drawRooms(rooms, false);
-  if (data.arrival) {
-    $('check-out').min = data.arrival;
+  $('check-out').min = data.arrival || today;
+  if (data.arrival && data.departure && data.departure <= data.arrival) {
+    return message('availability', '退房日期須晚於入住日期。');
   }
   if (!data.arrival || !data.departure) return message('availability');
   message('availability', '正在查詢空房…', false);
@@ -165,6 +166,7 @@ function showGuest(step) {
 
 $('room-step').onsubmit = event => {
   event.preventDefault();
+  if ($('booking-next').disabled) return;
   const room = choices.find(r => r.id === radios.find(el => el.checked)?.value);
   if (!room) return message('availability', '請選擇可預約的房型。');
   selected = {...criteria(), room:room.id, requestId:crypto.randomUUID()};
@@ -354,7 +356,9 @@ function renderReport(report) {
 async function refreshAdmin(note = '') {
   const version = ++dashboardVersion;
   try {
-    const result = await api('admin/dashboard', {year:+value('year')});
+    const year = $('year').validity.valid ? +value('year') : +today.slice(0,4);
+    $('year').value = year;
+    const result = await api('admin/dashboard', {year});
     if (version !== dashboardVersion || $('admin-panel').hidden) return;
     bookings = result.bookings;
     renderBookings();
@@ -416,11 +420,18 @@ $('admin-logout').onclick = async () => {
     setAdmin(null);
     clearLookup();
     $('lookup').reset();
+    adminChannel?.postMessage('logout');
     $('admin-login-button').focus();
   } catch (err) {
     message('site-error', '登出失敗。' + err.message);
     $('site-error').scrollIntoView();
   }
+};
+
+// 同一瀏覽器中另一個分頁登出時，立即清除後臺畫面。
+const adminChannel = 'BroadcastChannel' in window ? new BroadcastChannel('hotel-admin') : null;
+if (adminChannel) adminChannel.onmessage = event => {
+  if (event.data === 'logout' && !$('admin-panel').hidden) setAdmin(null);
 };
 
 async function start() {

@@ -31,6 +31,9 @@ async function main() {
       await view.click('#dismiss');
       await view.click('nav a[href="#booking"]');
       await view.fill('#check-in', day(7));
+      await view.fill('#check-out', day(7));
+      await view.locator('#availability').getByText(/退房日期須晚於/).waitFor();
+      assert(await view.isDisabled('#booking-next'));
       await view.fill('#check-out', day(9));
       await view.selectOption('#guest-count','2');
       await view.waitForSelector('#booking-next:enabled');
@@ -46,6 +49,10 @@ async function main() {
       await view.selectOption('#guest-identity','parent');
       await view.fill('#guest-note','請保留備註');
     }
+    await page.fill('#guest-phone','123');
+    await page.click('#booking-confirm');
+    await page.locator('#booking-error').getByText(/電話/).waitFor();
+    await page.fill('#guest-phone','0900000000');
     await page.click('#booking-confirm');
     const code = await page.innerText('dialog strong');
     assert.match(code,/^FJ[A-F0-9]{16}$/);
@@ -113,7 +120,13 @@ async function main() {
     await manage.getByText('取消',{exact:true}).click();
     await page.click('#apply');
     await manage.getByText('已取消').waitFor();
+    const second = await page.context().newPage();
+    second.setDefaultTimeout(7000);
+    await second.goto(url);
+    await second.waitForSelector('#admin-panel');
     await page.click('#admin-logout');
+    await second.waitForSelector('#admin-panel',{state:'hidden'});
+    await second.close();
     await page.reload();
     await page.waitForSelector('.announcement-card');
     assert(await page.isHidden('#admin-panel'));

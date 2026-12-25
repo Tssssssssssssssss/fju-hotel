@@ -73,6 +73,7 @@ test('建立訂房、重新送出、查詢、錯誤電話、取消與釋出房�
   assert.equal(b.total,6000);
   assert.equal(b.phone,'0900000000');
   assert.equal((await post('book',input)).code,b.code);
+  await post('book',{...input,name:'另一位'},409);
   assert.equal((await post('lookup',{code:b.code.toLowerCase(),phone:input.phone})).name,input.name);
   for (const op of ['lookup','cancel']) await post(op,{...b,phone:'0999999999'},404);
   assert.equal((await post('availability',input))[4].remaining,0);
