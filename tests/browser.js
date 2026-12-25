@@ -17,7 +17,8 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch();
-    const page = await browser.newPage();
+    const context = await browser.newContext();
+    const page = await context.newPage();
     const phone = await browser.newPage({viewport:{width:390,height:844}});
     for (const view of [page,phone]) {
       view.setDefaultTimeout(7000);
@@ -120,7 +121,7 @@ async function main() {
     await manage.getByText('取消',{exact:true}).click();
     await page.click('#apply');
     await manage.getByText('已取消').waitFor();
-    const second = await page.context().newPage();
+    const second = await context.newPage();
     second.setDefaultTimeout(7000);
     await second.goto(url);
     await second.waitForSelector('#admin-panel');
