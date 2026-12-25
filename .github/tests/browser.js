@@ -69,10 +69,10 @@ async function main() {
       const dbView = await browser.newPage();
       dbView.setDefaultTimeout(12000);
       await dbView.goto('http://127.0.0.1:8089/index.php?route=/database/structure&db=fju_hotel');
-      console.log((await dbView.locator('body').innerText()).slice(0,450));
-      const link = dbView.locator('#structureTable a').filter({hasText:/^bookings$/}).first();
-      await link.click();
-      await dbView.getByText(code, {exact:true}).first().waitFor();
+      await dbView.getByText('bookings', {exact:true}).first().waitFor({state:'attached'});
+      await dbView.goto('http://127.0.0.1:8089/index.php?route=/sql&db=fju_hotel&table=bookings&pos=0');
+      const tableText = await dbView.locator('body').innerText();
+      assert(tableText.includes(code), tableText.slice(-1600));
       await dbView.close();
       console.log('phpMyAdmin 可瀏覽實際建立的訂房編號');
     }
