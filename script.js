@@ -32,7 +32,7 @@ function message(id, text = '', error = true) {
 async function api(route, data = {}) {
   let response;
   try {
-    response = await fetch('/api/' + route, {
+    response = await fetch('api.php?action=' + encodeURIComponent(route), {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
     });
   } catch {
@@ -445,7 +445,7 @@ async function start() {
     if (home.expires) setAdmin(home.expires);
     refreshRooms();
   } catch (err) {
-    message('site-error', err.message + ' 請在專案根目錄執行 npm start，再開啟終端機中的網址。');
+    message('site-error', err.message + ' 請確認 XAMPP 的 Apache 和 MySQL 已啟動，然後重新整理。');
   }
 }
 start();

@@ -1,12 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { once } = require('node:events');
+const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { mkdtempSync, rmSync, readFileSync } = require('node:fs');
-const { tmpdir } = require('node:os');
-const { openHotel, today } = require('../hotel');
-const { createServer, setup } = require('../server');
+const { execFileSync } = require('node:child_process');
+const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format();
 
+// Only use the disposable container created in this CI run.
+function query(text) {
+  assert.equal(process.env.GITHUB_ACTIONS,'true');
+  return execFileSync('docker',['exec','-i','hotel-ci-db',process.env.DB_CLIENT,'-uroot','-pCI-only','-N','fju_hotel'],
+    {input:text,encoding:'utf8'}).trim();
+}
 const day = n => new Date(Date.parse(today()) + n*86400000).toISOString().slice(0,10);
 const guest = (extra = {}) => ({
   arrival:day(7), departure:day(9), room:'vip-suite', guests:2,
@@ -15,35 +19,25 @@ const guest = (extra = {}) => ({
 });
 const year = +today().slice(0,4) + 1;
 
-async function fixture(t, file = ':memory:', password = crypto.randomUUID()) {
-  const hotel = openHotel(file);
-  setup(hotel.db, false, password);
-  const server = createServer(hotel).listen(0, '127.0.0.1');
-  await once(server,'listening');
-  const url = 'http://127.0.0.1:' + server.address().port;
-  let closed = false;
-  async function stop() {
-    if (closed) return;
-    closed = true;
-    await new Promise(resolve => server.close(resolve));
-    hotel.db.close();
-  }
-  t.after(stop);
+async function fixture(t) {
+  const password = process.env.HOTEL_TEST_PASSWORD;
+  const url = 'http://127.0.0.1:8088/fju-hotel';
+  query('DELETE FROM nights; DELETE FROM bookings; DELETE FROM sessions;');
   let cookie = '';
   async function post(path, data = {}, status = 200, headers = {}) {
-    const result = await fetch(url + '/api/' + path, {method:'POST',
+    const result = await fetch(url + '/api.php?action=' + path, {method:'POST',
       headers:{'Content-Type':'application/json',cookie,...headers},body:JSON.stringify(data)});
-    const body = await result.json();
+    const body = result.status === 403 ? {} : await result.json();
     assert.equal(result.status,status, path + ' ' + JSON.stringify(body));
     const saved = result.headers.get('set-cookie');
     if (saved) {
-      assert.match(saved,/HttpOnly; SameSite=Strict/);
+      assert.match(saved,/HttpOnly; SameSite=Strict/i);
       cookie = saved.split(';')[0];
     }
     return body;
   }
   const login = () => post('login',{account:'admin',password});
-  return {hotel, url, post, stop, login, cookie:()=>cookie};
+  return {url, post, login, cookie:()=>cookie};
 }
 
 test('首頁、5 種房型、16 間、3 則公告、6 張照片、4 個下載及本機資源',async t=>{
@@ -52,13 +46,13 @@ test('首頁、5 種房型、16 間、3 則公告、6 張照片、4 個下載及
   assert.deepEqual(home.rooms.map(x=>x.stock),[11,1,2,1,1]);
   assert.deepEqual(home.rooms.map(x=>x.price),[1200,1800,1800,2500,3000]);
   assert.equal(home.notices.length,3);
-  const html = await (await fetch(url)).text();
+  const html = await (await fetch(url+'/')).text();
   const paths = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('data:'));
   assert.equal(paths.length,14);
   for(const path of paths) {
     const res = await fetch(url+'/'+path);
     assert.equal(res.status,200,path);
-    assert.deepEqual(Buffer.from(await res.arrayBuffer()),readFileSync(join(__dirname,'../期中網站',path)));
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()),readFileSync(join(__dirname,'../..',path)));
   }
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);
@@ -86,7 +80,7 @@ test('建立訂房、重新送出、查詢、錯誤電話、取消與釋出房�
 
 test('八個同時請求只有一筆能訂到最後一間，退房當天可接續入住',async t=>{
   const {url,post} = await fixture(t);
-  const requests = await Promise.all(Array.from({length:8},()=>fetch(url+'/api/book',
+  const requests = await Promise.all(Array.from({length:8},()=>fetch(url+'/api.php?action=book',
     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(guest())})));
   assert.deepEqual(requests.map(r=>r.status).sort(),[200,409,409,409,409,409,409,409]);
   await post('book',guest({arrival:day(8),departure:day(10)}),409);
@@ -104,13 +98,13 @@ test('雙床房逐晚檢查，不把不同晚的訂單加總成滿房',async t=>
 });
 
 test('拒絕無效日期、人數、房型、聯絡資料、身分和過長備註',async t=>{
-  const {post,hotel} = await fixture(t);
+  const {post} = await fixture(t);
   for (const input of [{arrival:day(-1)},{departure:day(7)},{departure:day(6)},{departure:day(38)},
     {arrival:'2096-02-31'},{guests:3},{guests:0},{room:'deluxe-single'},{room:'missing'},
     {phone:'1234'},{email:'bad@'},{note:'A'.repeat(501)},{identity:'other'},{name:' '},{requestId:''}]) {
     await post('book',guest(input),400);
   }
-  assert.equal(hotel.bookings().length,0);
+  assert.equal(query('SELECT COUNT(*) FROM bookings'),'0');
 });
 
 test('入住日僅管理員可取消',async t=>{
@@ -123,8 +117,8 @@ test('入住日僅管理員可取消',async t=>{
   await post('admin/edit',b,409);
 });
 
-test('權限、錯誤密碼、登出、過期與重設密碼',async t=>{
-  const {post,login,cookie,hotel} = await fixture(t);
+test('權限、錯誤密碼、登出和登入過期',async t=>{
+  const {post,login,cookie} = await fixture(t);
   for(const op of ['dashboard','notice','delete','edit','cancel']) await post('admin/'+op,{},401);
   await post('login',{account:'admin',password:'1234'},401);
   await login();
@@ -133,11 +127,9 @@ test('權限、錯誤密碼、登出、過期與重設密碼',async t=>{
   await post('logout');
   await post('admin/dashboard',{year},401,{cookie:old});
   await login();
-  hotel.db.exec('UPDATE sessions SET expires=0');
+  query('UPDATE sessions SET expires=0');
   await post('admin/dashboard',{year},401);
-  await login();
-  setup(hotel.db,true,crypto.randomUUID());
-  await post('admin/dashboard',{year},401);
+
 });
 
 test('後臺修改、滿房回滾、舊版本衝突及查詢資料同步',async t=>{
@@ -188,30 +180,26 @@ test('報表跨年、跨月、閏年、15 晚九折、按房型與取消重算',
   await post('admin/dashboard',{year:0},400);
 });
 
-test('SQLite 關閉再開與伺服器重啟後，訂單、登入與公告保留，不重複建立種子資料',async t=>{
-  const folder = mkdtempSync(join(tmpdir(),'hotel-test-'));
-  const file = join(folder,'hotel.sqlite');
-  const password = crypto.randomUUID();
-  const a = await fixture(t,file,password);
-  await a.login();
-  const b = await a.post('book',guest());
-  for(const notice of (await a.post('home')).notices) await a.post('admin/delete',notice);
-  await a.stop();
-  const next = await fixture(t,file,password);
-  assert.equal((await next.post('lookup',b)).code,b.code);
-  assert.equal((await next.post('home')).notices.length,0);
-  assert.equal((await next.post('admin/dashboard',{year},200,{cookie:a.cookie()})).bookings.length,1);
-  await next.login();
-  await next.stop();
-  rmSync(folder,{recursive:true});
+test('重啟 Apache 及再次匯入 SQL，保留訂單、登入和公告異動',async t=>{
+  const {url,post,login} = await fixture(t);
+  await login();
+  const b = await post('book',guest());
+  for(const notice of (await post('home')).notices) await post('admin/delete',notice);
+  query(readFileSync('fju_hotel.sql','utf8'));
+  execFileSync('docker',['restart','hotel-ci-site']);
+  execFileSync('curl',['-fsS','--retry-connrefused','--retry','5',url+'/']);
+  assert.equal((await post('lookup',b)).code,b.code);
+  assert.equal((await post('home')).notices.length,0);
+  assert.equal((await post('admin/dashboard',{year})).bookings.length,1);
+  assert.equal(query('SELECT COUNT(*) FROM nights'),'2');
 });
 
-test('資料庫、伺服器原始碼與未授權來源不對外開放',async t=>{
+test('限制直接存取敏感檔案與跨站寫入',async t=>{
   const {url,post} = await fixture(t);
-  for(const file of ['data/hotel.sqlite','server.js','schema.sql','.git/config','downloads/missing.pdf']) {
-    assert.equal((await fetch(url+'/'+file)).status,404);
+  for(const file of ['fju_hotel.sql','database.php','config.local.php','.git/config','.github/tests/http.js']) {
+    assert([403,404].includes((await fetch(url+'/'+file)).status));
   }
   await post('book',guest(),403,{origin:'https://example.com'});
   await post('book',guest(),415,{'Content-Type':'text/plain'});
-  assert.equal((await fetch(url+'/api/home')).status,405);
+  assert.equal((await fetch(url+'/api.php?action=home')).status,405);
 });

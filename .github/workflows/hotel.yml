@@ -1,7 +1,7 @@
-name: Hotel checks
+name: PHP hotel checks
 on:
   push:
-    branches: [hotel-sqlite]
+    branches: [hotel-php]
   pull_request:
     branches: [main]
 permissions:
@@ -9,7 +9,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: mariadb:10.11
+            client: mariadb
+          - image: mysql:8.0
+            client: mysql
+    env:
+      DB_CLIENT: ${{ matrix.client }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -17,7 +27,24 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm test
+      - name: Start isolated database and PHP Apache
+        run: |
+          docker run -d --name hotel-ci-db -e MYSQL_ROOT_PASSWORD=CI-only -e MYSQL_ROOT_HOST=% -p 127.0.0.1:3307:3306 ${{ matrix.image }}
+          docker build -q -t hotel-ci .github/tests
+          printf "%s\n" "<?php return ['port'=>3307,'password'=>'CI-only'];" >config.local.php
+          docker run -d --name hotel-ci-site --network host -v "$PWD:/var/www/html/fju-hotel:ro" hotel-ci
+          docker exec hotel-ci-site sh -c 'for f in fju-hotel/*.php; do php -l "$f" || exit 1; done'
+          for i in {1..60}; do
+            if docker exec hotel-ci-db "$DB_CLIENT" -uroot -pCI-only -h127.0.0.1 -e 'SELECT 1'; then break; fi
+            sleep 1
+          done
+          if [ "$DB_CLIENT" = mysql ]; then
+            docker exec -i hotel-ci-db mysql -uroot -pCI-only < fju_hotel.sql
+          fi
+          echo "HOTEL_TEST_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
       - run: npx playwright install chromium --only-shell
-      - run: node tests/browser.js
+      - run: node .github/tests/browser.js
+      - run: node --test .github/tests/http.js
+      - if: failure()
+        run: docker logs --tail 40 hotel-ci-site

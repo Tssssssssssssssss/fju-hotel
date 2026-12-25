@@ -1,17 +1,11 @@
 // npm install --no-save --package-lock=false playwright && npx playwright install chromium
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const { once } = require('node:events');
-const { openHotel, today } = require('../hotel');
-const { createServer, setup } = require('../server');
+const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format();
 
 async function main() {
-  const hotel = openHotel(':memory:');
-  const password = crypto.randomUUID();
-  setup(hotel.db, false, password);
-  const server = createServer(hotel).listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const url = 'http://127.0.0.1:' + server.address().port;
+  const password = process.env.HOTEL_TEST_PASSWORD;
+  const url = 'http://127.0.0.1:8088/fju-hotel/';
   const day = n => new Date(Date.parse(today()) + 86400000*n).toISOString().slice(0,10);
   const errors = [];
   let browser;
@@ -20,6 +14,20 @@ async function main() {
     const context = await browser.newContext();
     const page = await context.newPage();
     const phone = await browser.newPage({viewport:{width:390,height:844}});
+    page.setDefaultTimeout(8000);
+    await page.goto(url);
+    console.log(await page.locator('main').innerText().then(t=>t.slice(0,220)));
+    await page.fill('#password',password);
+    await page.fill('#confirm',password+'x');
+    await page.click('#install');
+    await page.getByText(/兩次輸入的密碼不同/).waitFor();
+    await page.fill('#password',password);
+    await page.fill('#confirm',password);
+    await page.click('#install');
+    await page.waitForSelector('.announcement-card');
+    await page.goto(url+'setup.php');
+    await page.waitForSelector('.announcement-card');
+    console.log('初次設定及防止重設管理員通過');
     for (const view of [page,phone]) {
       view.setDefaultTimeout(7000);
       view.on('pageerror', e => errors.push(e.message));
@@ -157,8 +165,7 @@ async function main() {
   } finally {
     if (errors.length) console.error(errors);
     await browser?.close();
-    server.close();
-    hotel.db.close();
+
   }
 }
 main().catch(err => { console.error(err); process.exitCode = 1; });
