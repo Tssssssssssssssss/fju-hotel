@@ -558,7 +558,7 @@ try {
           </div>
 
           <div class="modal-body">
-            <p class="text-secondary small" id="admin-login-hint">請輸入 admin 和初次設定的網站管理密碼。</p>
+            <p class="text-secondary small" id="admin-login-hint">請輸入網站管理帳號及密碼。</p>
             <div class="mb-3">
               <label for="admin-account" class="form-label">帳號</label>
               <input type="text" id="admin-account" name="admin-account" class="form-control" autocomplete="username" aria-describedby="admin-login-hint" required>
