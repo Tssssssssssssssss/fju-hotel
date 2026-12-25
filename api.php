@@ -39,6 +39,27 @@ function login(PDO $db, array $data, string $old): array
     return ['expires' => $expires * 1000];
 }
 
+function changePassword(PDO $db, array $data, string $key): array
+{
+    $next = $data['newPassword'] ?? null;
+    ensure(validAdminPassword($next), '新密碼至少 10 個字，最多 72 位元組。');
+    $current = $data['currentPassword'] ?? null;
+    ensure(is_string($current) && strlen($current) <= 72 && !str_contains($current, "\0"), '請輸入目前密碼。');
+    atomic($db, function () use ($db, $current, $next, $key) {
+        $hash = $db->query("SELECT passwordHash FROM admins WHERE account='admin' FOR UPDATE")->fetchColumn();
+        // 等待帳號鎖定期間，其他分頁可能已經變更密碼或登出。
+        ensure(sql($db, "SELECT 1 FROM sessions WHERE digest=? AND account='admin' AND expires>? FOR UPDATE",
+            [$key, time()])->fetchColumn(), '請重新登入管理後臺。', 401);
+        ensure(password_verify($current, $hash), '目前密碼錯誤。');
+        ensure($current !== $next, '請使用不同的新密碼。');
+        sql($db, "UPDATE admins SET passwordHash=?, attempts=0, lastFailure=0 WHERE account='admin'",
+            [password_hash($next, PASSWORD_DEFAULT)]);
+        $db->exec("DELETE FROM sessions WHERE account='admin'");
+    });
+    cookieToken('', 1);
+    return ['ok' => true];
+}
+
 function handle(): array
 {
     ensure($_SERVER['REQUEST_METHOD'] === 'POST', '請使用 POST。', 405);
@@ -76,6 +97,7 @@ function handle(): array
                 'notices' => notices($db),
                 'report' => report($db, $data['year'] ?? null)
             ]);
+        case 'admin/password': return changePassword($db, $data, $key);
         case 'admin/edit': return saveBooking($db, $data, true);
         case 'admin/cancel': return cancelBooking($db, $data, true);
         case 'admin/notice': return changeNotice($db, $data);

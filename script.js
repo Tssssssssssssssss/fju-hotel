@@ -27,6 +27,10 @@ function message(id, text = '', error = true) {
   el.textContent = text;
   el.hidden = !text;
   el.classList.toggle('text-danger', error);
+  if (el.classList.contains('alert')) {
+    el.classList.toggle('alert-danger', error);
+    el.classList.toggle('alert-success', !error);
+  }
 }
 
 async function api(route, data = {}) {
@@ -414,14 +418,37 @@ $('admin-login-form').onsubmit = async event => {
     message('admin-login-error', err.message);
   } finally { $('admin-submit').disabled = false; }
 };
+function finishLogout() {
+  setAdmin(null);
+  clearLookup();
+  $('lookup').reset();
+  adminChannel?.postMessage('logout');
+  $('admin-login-button').focus();
+}
+$('change-password').onclick = () => {
+  const passwordField = (id, label) => {
+    const field = inputField(id, label, 'password', '', null, 72);
+    field.querySelector('input').autocomplete = id === 'current-password' ? 'current-password' : 'new-password';
+    return field;
+  };
+  dialog('變更管理密碼', [
+    node('p','新密碼至少 10 個字，最多 72 位元組。儲存後所有裝置都需要重新登入。'),
+    passwordField('current-password','目前密碼'),
+    passwordField('new-password','新密碼'),
+    passwordField('confirm-password','再次輸入新密碼')
+  ], '儲存並登出', async () => {
+    const newPassword = $('new-password').value;
+    if (newPassword !== $('confirm-password').value) throw new Error('兩次輸入的新密碼不同。');
+    await api('admin/password', {currentPassword:$('current-password').value, newPassword});
+    finishLogout();
+    message('site-error', '密碼已更新，請使用新密碼登入。', false);
+    $('site-error').scrollIntoView({block:'nearest'});
+  });
+};
 $('admin-logout').onclick = async () => {
   try {
     await api('logout');
-    setAdmin(null);
-    clearLookup();
-    $('lookup').reset();
-    adminChannel?.postMessage('logout');
-    $('admin-login-button').focus();
+    finishLogout();
   } catch (err) {
     message('site-error', '登出失敗。' + err.message);
     $('site-error').scrollIntoView();

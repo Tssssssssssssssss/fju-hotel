@@ -27,8 +27,7 @@ try {
         $pass = $_POST['password'] ?? null;
         if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) {
             $message = '請重新載入設定頁。';
-        } elseif (!is_string($pass) || !preg_match('/^.{10,72}$/usD', $pass) || strlen($pass) > 72
-            || str_contains($pass, "\0") || trim($pass) === '') {
+        } elseif (!validAdminPassword($pass)) {
             $message = '請設定至少 10 個字、最多 72 位元組的管理密碼。';
         } elseif ($pass !== ($_POST['confirm'] ?? null)) {
             $message = '兩次輸入的密碼不同。';

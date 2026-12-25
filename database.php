@@ -50,6 +50,12 @@ function sql(PDO $db, string $query, array $params = []): PDOStatement
     return $statement;
 }
 
+function validAdminPassword(mixed $pass): bool
+{
+    return is_string($pass) && strlen($pass) <= 72 && preg_match('/^.{10,72}$/usD', $pass)
+        && !str_contains($pass, "\0") && trim($pass) !== '';
+}
+
 function hasAdmin(PDO $db): bool
 {
     return (bool)$db->query("SELECT 1 FROM admins WHERE account='admin'")->fetchColumn();

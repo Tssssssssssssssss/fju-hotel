@@ -354,7 +354,8 @@ try {
         </div>
 
 
-        <div class="d-flex justify-content-end mb-2">
+        <div class="d-flex flex-wrap gap-2 justify-content-end mb-2">
+          <button id="change-password" class="button-outline">變更密碼</button>
           <button id="reload" class="button-outline">更新資料</button>
         </div>
         <p role="status" id="admin-message"></p>
