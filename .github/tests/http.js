@@ -26,7 +26,7 @@ async function fixture(t) {
   let cookie = '';
   async function post(path, data = {}, status = 200, headers = {}) {
     const result = await fetch(url + '/api.php?action=' + path, {method:'POST',
-      headers:{'Content-Type':'application/json',cookie,...headers},body:JSON.stringify(data)});
+      headers:{'Content-Type':'application/json',connection:'close',cookie,...headers},body:JSON.stringify(data)});
     const body = result.status === 403 ? {} : await result.json();
     assert.equal(result.status,status, path + ' ' + JSON.stringify(body));
     const saved = result.headers.get('set-cookie');
@@ -187,6 +187,7 @@ test('重啟 Apache 及再次匯入 SQL，保留訂單、登入和公告異動',
   for(const notice of (await post('home')).notices) await post('admin/delete',notice);
   query(readFileSync('fju_hotel.sql','utf8'));
   execFileSync('docker',['restart','hotel-ci-site']);
+  await new Promise(resolve => setTimeout(resolve, 500));
   execFileSync('curl',['-fsS','--retry-connrefused','--retry','5',url+'/']);
   assert.equal((await post('lookup',b)).code,b.code);
   assert.equal((await post('home')).notices.length,0);

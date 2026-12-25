@@ -41,7 +41,12 @@ jobs:
           if [ "$DB_CLIENT" = mysql ]; then
             docker exec -i hotel-ci-db mysql -uroot -pCI-only < fju_hotel.sql
           fi
-          echo "HOTEL_TEST_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          echo "HOTEL_TEST_PASSWORD=$password" >> "$GITHUB_ENV"
+          if [ "$DB_CLIENT" = mariadb ]; then
+            docker run -d --name hotel-ci-pma --link hotel-ci-db:db -e PMA_HOST=db -e PMA_USER=root -e PMA_PASSWORD=CI-only -p 127.0.0.1:8089:80 phpmyadmin:5.2-apache
+          fi
       - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
       - run: npx playwright install chromium --only-shell
       - run: node .github/tests/browser.js

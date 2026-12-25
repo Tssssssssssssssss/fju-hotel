@@ -65,6 +65,17 @@ async function main() {
     await page.click('#booking-confirm');
     const code = await page.innerText('dialog strong');
     assert.match(code,/^FJ[A-F0-9]{16}$/);
+    if (process.env.DB_CLIENT === 'mariadb') {
+      const dbView = await browser.newPage();
+      dbView.setDefaultTimeout(12000);
+      await dbView.goto('http://127.0.0.1:8089/index.php?route=/database/structure&db=fju_hotel');
+      console.log((await dbView.locator('body').innerText()).slice(0,450));
+      const link = dbView.locator('#structureTable a').filter({hasText:/^bookings$/}).first();
+      await link.click();
+      await dbView.getByText(code, {exact:true}).first().waitFor();
+      await dbView.close();
+      console.log('phpMyAdmin 可瀏覽實際建立的訂房編號');
+    }
     await phone.click('#booking-confirm');
     await phone.getByText(/已客滿/).last().waitFor();
     await phone.click('#booking-back');
